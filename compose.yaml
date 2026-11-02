@@ -1,0 +1,24 @@
+
+services:
+  bankapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: bankapi:day22
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/bank.db"
+      ApplyMigrationsOnStartup: "true"
+      Jwt__Key: "${JWT_TEST_KEY:?JWT_TEST_KEY must be set}"
+
+    volumes:
+      - bankapi-data:/app/data
+
+volumes:
+  bankapi-data:
+    external: true

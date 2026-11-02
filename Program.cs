@@ -48,6 +48,16 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
+if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var db = scope.ServiceProvider.GetRequiredService<BankDbContext>();
+
+    await db.Database.MigrateAsync();
+}
+
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

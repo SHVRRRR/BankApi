@@ -1,0 +1,30 @@
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# Build output
+**/bin/
+**/obj/
+**/TestResults/
+
+# Git
+.git/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+**/secrets.json
+**/appsettings.Local.json
+
+# Backup files
+*.backup.txt
