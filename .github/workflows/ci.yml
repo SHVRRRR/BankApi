@@ -31,5 +31,15 @@ jobs:
       - name: Build
         run: dotnet build BankApi.Tests/BankApi.Tests.csproj --configuration Release --no-restore
 
-      - name: Run tests
-        run: dotnet test BankApi.Tests/BankApi.Tests.csproj --configuration Release --no-build
+     
+      - name: Run tests with coverage
+        run: dotnet test BankApi.Tests/BankApi.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bankapi-coverage
+          path: BankApi.Tests/TestResults/**/coverage.cobertura.xml
+          if-no-files-found: warn
+
