@@ -171,5 +171,66 @@ public class AccountServiceTests
 
 
     }
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    [InlineData(2500)]
+    [InlineData(10000)]
+    public void BankAccount_ValidInitialBalance_SetsBalance(decimal initialBalance)
+    {
+        // Arrange & Act
+        var account = new BankAccount("Marko", initialBalance);
+
+        // Assert
+        Assert.Equal(initialBalance, account.Balance);
+    }
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-100)]
+    [InlineData(-2500)]
+    public void BankAccount_NegativeInitialBalance_ThrowsException(decimal negativeBalance)
+    {
+        
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+           new BankAccount("Marko", negativeBalance));
+    }
+    public static IEnumerable<object[]> ValidAccounts =>
+    new List<object[]>
+    {
+        new object[] { "Marko", 1000m },
+        new object[] { "Ana", 2500m },
+        new object[] { "Petar", 5000m }
+    };
+
+    [Theory]
+    [MemberData(nameof(ValidAccounts))]
+    public void BankAccount_ValidData_CreatesAccount(
+        string owner, decimal balance)
+    {
+        var account = new BankAccount(owner, balance);
+
+        Assert.Equal(owner, account.Owner);
+        Assert.Equal(balance, account.Balance);
+    }
+    public static IEnumerable<object[]> ValidDeposits =>
+    new List<object[]>
+    {
+        new object[] { 1000m, 500m, 1500m },
+        new object[] { 2500m, 1000m, 3500m },
+        new object[] { 0m, 750m, 750m }
+    };
+    [Theory]
+    [MemberData(nameof(ValidDeposits))]
+    public void BankAccount_ValidDeposit_SetsBalance(
+        decimal initialBalance, decimal depositAmount, decimal expectedBalance)
+    {
+        var account = new BankAccount("Marko", initialBalance);
+        
+        account.Deposit(depositAmount);
+
+        Assert.Equal(expectedBalance, account.Balance);
+
+    }
 
 }
