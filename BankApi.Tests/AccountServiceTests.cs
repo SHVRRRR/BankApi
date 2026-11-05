@@ -13,16 +13,10 @@ public class AccountServiceTests
     [Fact]
     public async Task UpdateBalanceAsync_NegativeBalance_ThrowsAndPreservesBalance()
     {
-        // Arrange: Create an isolated SQLite database
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context;
 
         var account = new BankAccount("Marko", 1000m);
 
@@ -51,16 +45,10 @@ public class AccountServiceTests
     [Fact]
     public async Task UpdateBalanceAsync_LowerBalance_WithdrawsDifference()
     {
-        // Arrange
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context;
 
         var account = new BankAccount("Marko", 1000m);
 
@@ -88,15 +76,10 @@ public class AccountServiceTests
     [Fact]
     public async Task UpdateBalanceAsync_SameBalance_KeepsBalanceUnchanged()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context; 
 
         var account = new BankAccount("Ana", 2500m);
         context.Accounts.Add(account);
@@ -125,15 +108,10 @@ public class AccountServiceTests
     [Fact]
     public async Task UpdateBalanceAsync_AccountNotFound_ReturnsFalse()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context;
 
 
         var service = new AccountService(
@@ -150,15 +128,10 @@ public class AccountServiceTests
     [Fact]
     public async Task DeleteAccountAsync_AccountNotFound_ReturnsFalse()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context;
 
 
         var service = new AccountService(
@@ -176,15 +149,10 @@ public class AccountServiceTests
     [Fact]
     public async Task DeleteAccountAsync_ExistingAccount_DeletesFromDatabase()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (context, connection) = await TestDbFactory.CreateAsync();
 
-        var options = new DbContextOptionsBuilder<BankDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var context = new BankDbContext(options);
-        await context.Database.EnsureCreatedAsync();
+        await using var _ = connection;
+        await using var db = context;
 
         var account = new BankAccount("Petar", 5000m);
         context.Accounts.Add(account);
