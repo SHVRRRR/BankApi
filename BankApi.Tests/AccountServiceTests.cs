@@ -79,7 +79,7 @@ public class AccountServiceTests
         var (context, connection) = await TestDbFactory.CreateAsync();
 
         await using var _ = connection;
-        await using var db = context; 
+        await using var db = context;
 
         var account = new BankAccount("Ana", 2500m);
         context.Accounts.Add(account);
@@ -190,7 +190,7 @@ public class AccountServiceTests
     [InlineData(-2500)]
     public void BankAccount_NegativeInitialBalance_ThrowsException(decimal negativeBalance)
     {
-        
+
         // Act & Assert
         Assert.Throws<ArgumentOutOfRangeException>(() =>
            new BankAccount("Marko", negativeBalance));
@@ -226,11 +226,63 @@ public class AccountServiceTests
         decimal initialBalance, decimal depositAmount, decimal expectedBalance)
     {
         var account = new BankAccount("Marko", initialBalance);
-        
+
         account.Deposit(depositAmount);
 
         Assert.Equal(expectedBalance, account.Balance);
 
     }
+    public static IEnumerable<object[]> InvalidDeposits =>
+    new List<object[]>
+    {
+        new object[] { 0m, 1000m },
+        new object[] { -100m, 1000m },
+        new object[] { -500m, 1000m }
+    };
+    [Theory]
+    [MemberData(nameof(InvalidDeposits))]
+    public void BankAccount_InvalidDeposit_ThrowsException(
+        decimal depositAmount, decimal expectedBalance)
+    {
+        var account = new BankAccount("Marko", 1000m);
 
+        Assert.Throws<ArgumentOutOfRangeException>(() => account.Deposit(depositAmount));
+        Assert.Equal(expectedBalance, account.Balance);
+    }
+
+    public static IEnumerable<object[]> InvalidWithdrawals =>
+            new List<object[]>
+            {
+                new object[] { 0m, 1000m },
+                new object[] { -100m, 1000m },
+                new object[] { -500m, 1000m }
+            };
+    [Theory]
+    [MemberData(nameof(InvalidWithdrawals))]
+    public void BankAccount_InvalidWithdrawal_ThrowsException(
+        decimal withdrawalAmount, decimal expectedBalance)
+    {
+        var account = new BankAccount("Marko", 1000m);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => account.Withdraw(withdrawalAmount));
+        Assert.Equal(expectedBalance, account.Balance);
+    }
+
+    public static IEnumerable<object[]> InsufficientFunds =>
+            new List<object[]>
+            {
+                new object[] { 1000m, 1500m, 1000m },
+                new object[] { 500m, 501m, 500m },
+                new object[] { 0m, 100m, 0m }
+            };
+    [Theory]
+    [MemberData(nameof(InsufficientFunds))]
+    public void BankAccount_InsufficientFunds_ThrowsException(decimal initialBalance, decimal withdrawalAmount, decimal expectedBalance)
+    {
+
+        var account = new BankAccount("Marko", initialBalance);
+        Assert.Throws<InvalidOperationException>(() => account.Withdraw(withdrawalAmount));
+        Assert.Equal(expectedBalance, account.Balance);
+      
+    }
 }
