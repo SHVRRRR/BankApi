@@ -283,6 +283,22 @@ public class AccountServiceTests
         var account = new BankAccount("Marko", initialBalance);
         Assert.Throws<InvalidOperationException>(() => account.Withdraw(withdrawalAmount));
         Assert.Equal(expectedBalance, account.Balance);
-      
+
+    }
+    public static IEnumerable<object[]> InvalidOwner =>
+            new List<object[]>
+            {
+                new object[] { null },
+                new object[] { "" },
+                new object[] { "   " }
+            };
+    [Theory]
+    [MemberData(nameof(InvalidOwner))]
+    public void BankAccount_InvalidOwner_ThrowsArgumentException(string? owner)
+    {
+        var exception = Assert.Throws<ArgumentException>(
+            () => new BankAccount(owner!, 1000m));
+
+        Assert.Equal("owner", exception.ParamName);
     }
 }
